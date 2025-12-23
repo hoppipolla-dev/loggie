@@ -94,7 +94,13 @@ func (icp *Interceptor) Intercept(invoker source.Invoker, invocation source.Invo
 		log.Warn("get value from pattern fields error: %v", err)
 		return invoker.Invoke(invocation)
 	}
+
 	indexerValList := pattern.Extract(val, icp.Splits)
+	if len(indexerValList) != len(icp.Matchers) {
+		log.Warn("parse addK8sMeta pattern failed: %v vs %v, length mismatch", indexerValList, icp.Matchers)
+		return invoker.Invoke(invocation)
+	}
+
 	indexerMap := make(map[string]string)
 	for i, m := range icp.Matchers {
 		indexerMap[m] = indexerValList[i]
